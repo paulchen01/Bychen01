@@ -84,3 +84,6 @@
 .bunjang-open-help{font-size:12px;line-height:1.85;color:var(--muted,#806c5b);margin:9px 0 0;overflow-wrap:anywhere}
 .product-link-actions .bunjang-app[hidden],.bunjang-copy[hidden],.bunjang-open-help[hidden]{display:none}
 .product-link-actions a:focus-visible,.bunjang-copy:focus-visible{outline:2px solid var(--green,#39734e);outline-offset:3px}
+
+/* Permanent manual quote section: no disclosure control or hidden inputs. */
+.manual-heading{margin:0;font-size:16px;line-height:1.6;font-weight:750;color:var(--ink)}

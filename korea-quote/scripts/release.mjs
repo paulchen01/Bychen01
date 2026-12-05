@@ -8,7 +8,7 @@ import {APP_VERSION,PLATFORMS} from '../site/lib/platforms.mjs';
 import {PRICING_VERSION} from '../site/lib/pricing.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const source=path.join(root,'site');
-const manifest=JSON.parse(fs.readFileSync(path.join(root,'releases/platform-pause-20261205-25.json'),'utf8'));
+const manifest=JSON.parse(fs.readFileSync(path.join(root,'releases/manual-always-visible-20261205.json'),'utf8'));
 const gitBlob=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
 const files=[...runtimeFiles(source),...['build.mjs','vercel.json','package-lock.json'].map(file=>({file,data:fs.readFileSync(path.join(source,file))}))];
 const current=Object.fromEntries(files.map(f=>[f.file,gitBlob(f.data)]));
