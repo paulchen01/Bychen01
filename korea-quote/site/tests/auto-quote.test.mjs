@@ -276,8 +276,8 @@ test('the existing Naver short-link behavior still accepts its resolved product'
 test('the page advertises automatic lookup and references the new release assets',()=>{
   assert.ok(HTML.includes('貼上完整商品連結，即可自動查價。'));
   assert.ok(HTML.includes('/app.js?v=20261205-25'));
-  assert.ok(HTML.includes('/smartstore-beta.js?v=20261026-24'));
-  assert.ok(HTML.includes('/style.css?v=20261026-24'));
+  assert.ok(HTML.includes('/smartstore-beta.js?v=20261205-manual'));
+  assert.ok(HTML.includes('/style.css?v=20261205-manual'));
   assert.ok(!HTML.includes('id="version"'));
 });
 
@@ -485,4 +485,11 @@ for(const url of ['https://www.musinsa.com/products/4838210','https://www.olivey
 });
 for(const url of ['https://musinsa.com/products/4838210','https://m.oliveyoung.co.kr/m/goods/getGoodsDetail.do?goodsNo=A000000260412'])test('disabled product deep link never starts a quote: '+url,async t=>{
  const h=await harness(t,'?product='+encodeURIComponent(url));await h.advance(1000);assert.equal(h.requests.length,0);assert.match(h.$('error').textContent,/暫停自動報價/);assert.equal(h.$('result').hidden,true);
+});
+
+ test('manual quote fields are always present and cannot be collapsed',async t=>{
+ const h=await harness(t);const section=h.$('manual-heading').parentElement;assert.equal(section.tagName,'SECTION');assert.equal(section.querySelector('summary'),null);assert.equal(h.$('manual').closest('details,[hidden]'),null);for(const id of ['p','s','pf']){assert.equal(h.$(id).closest('details,[hidden]'),null);assert.equal(h.$(id).disabled,false);}h.$('manual-heading').click();assert.equal(h.$('manual').closest('details,[hidden]'),null);h.$('p').value='10000';h.$('s').value='3000';h.$('pf').value='0';h.event('manual','submit');await flush();assert.equal(h.$('total').textContent,'393');assert.equal(h.$('manual').closest('details,[hidden]'),null);
+});
+ test('Naver manual price transfer works with permanent section',async t=>{
+ const h=await harness(t);h.w.eval(readFileSync(path.join(ROOT,'smartstore-beta.js'),'utf8'));h.w.__fatfatpigSmartstoreBeta.apply(25000);await flush();assert.equal(h.$('p').value,'25000');assert.equal(h.$('manual').closest('details,[hidden]'),null);assert.equal(h.$('total').textContent,'708');
 });

@@ -9,7 +9,7 @@
 <meta property="og:title" content="廢廢豬韓國報價｜韓國商品查價・台幣估算">
 <meta property="og:description" content="貼上韓國商品網址，自動查詢公開韓幣售價，依本日匯率、已知運費與費用規則估算台幣。支援手動計算、報價備註與複製明細。">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/style.css?v=20261026-24">
+<link rel="stylesheet" href="/style.css?v=20261205-manual">
 <link rel="stylesheet" href="/brand-refresh.css?v=20261116-1">
 <link rel="preload" href="/assets/quote-mark.svg" as="image">
 <link rel="canonical" href="https://korea-quote-0908.vercel.app/">
@@ -59,7 +59,7 @@
 </form>
 <p id="progress" class="loading" role="status" hidden=""><span class="spinner" aria-hidden="true"></span> 正在讀取商品與韓國運費，請稍等一下…</p>
 <div id="error" class="error" role="alert" hidden=""></div>
-<details class="manual-details"><summary>已經知道金額？手動試算</summary><form id="manual">
+<section class="manual-details" aria-labelledby="manual-heading"><h4 class="manual-heading" id="manual-heading">已經知道金額？手動試算</h4><form id="manual">
 <p class="small muted">有韓國運費就填入；未標示可留空，先估商品價。</p>
 <div class="two-inputs">
 <div>
@@ -70,7 +70,7 @@
 </div>
 </div>
 <label for="pf">韓國平台手續費 ₩（可留空）</label><input id="pf" type="number" inputmode="numeric" min="0" max="1000000000" step="1" placeholder="未標示可留空"><button class="button secondary" type="submit">依輸入金額試算</button>
-</form></details>
+</form></section>
 </div>
 <div class="formula-card">
 <span class="formula-label">每一筆，都算清楚。</span><div class="rate-sync-bar">
@@ -234,6 +234,6 @@
 </div>
 <div id="toast" class="toast" role="status" hidden=""></div>
 <dialog id="copyDialog"><button class="dialog-close" data-close="copyDialog" aria-label="關閉">×</button><h3>長按文字即可複製</h3>
-<textarea id="copyText" readonly aria-label="可複製的報價明細"></textarea><button class="button primary" data-close="copyDialog">完成</button></dialog><script type="module" src="/app.js?v=20261205-25"></script><script src="/smartstore-beta.js?v=20261026-24" defer></script>
+<textarea id="copyText" readonly aria-label="可複製的報價明細"></textarea><button class="button primary" data-close="copyDialog">完成</button></dialog><script type="module" src="/app.js?v=20261205-25"></script><script src="/smartstore-beta.js?v=20261205-manual" defer></script>
 </body>
 </html>
