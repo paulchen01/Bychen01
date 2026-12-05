@@ -3,7 +3,6 @@ import {QuoteError} from '../lib/quote.mjs';
 import {quoteForProduct} from '../lib/estimate.mjs';
 import {parseFruits,parseZigzag,parseNaver,parsePoca,parseXEmbed} from '../lib/extract.mjs';
 import {directDomesticTarget,resolveDomesticPrice,validateDomesticProduct} from '../lib/domestic.mjs';
-import {parseOliveYoungReader,parseMusinsa,musinsaCart} from '../lib/retail.mjs';
 import {getRate,RateError} from '../lib/sheet-rate.mjs';
 import {withPlatformFee} from '../lib/platform-fee.mjs';
 import {loadBunjang,resolveBunjangTarget} from '../lib/bunjang.mjs';
@@ -47,29 +46,21 @@ export async function lookup(input,fetchImpl=fetch){
       const resolved=await publicPage(target,fetchImpl,deadline);target=resolved.target;html=resolved.html;
       if(target.kind==='short')return confirmation(original,'分享短網址未解析出商品，請貼上原平台的完整商品網址。','SHORTLINK_UNRESOLVED');
     }
-    if(target.platformId==='musinsa'&&target.kind==='cart')return withPlatformFee(musinsaCart(target));
     if(target.kind==='page'||(target.platformId==='naver'&&target.kind==='post'))return confirmation(target,pageNotice(target),'NOT_SINGLE_PRODUCT');
     if(target.platformId==='bunjang'){
       p=await loadBunjang(target,fetchImpl,deadline);
-    }else if(target.platformId==='oliveyoung'){
-      const headers={Accept:'application/json','X-Respond-With':'markdown','X-Engine':'browser','X-Timeout':'20','X-No-Cache':'true'};
-      if(process.env.JINA_API_KEY)headers.Authorization='Bearer '+process.env.JINA_API_KEY;
-      const r=await fetchImpl('https://r.jina.ai/'+target.url,{headers,redirect:'manual',signal:AbortSignal.timeout(Math.max(1,Math.min(45000,deadline-Date.now())))});
-      if(!r.ok){await r.body?.cancel();throw new PlatformError('UPSTREAM_ERROR','公開商品讀取服務目前未回應，請稍後重試，或核對原商品頁後使用手動試算。');}
-      const raw=await readLimited(r);
-      p=parseOliveYoungReader(raw,target.url);
     }else if(target.platformId==='x'){
       p=parseXEmbed(await loadXEmbed(target,fetchImpl,deadline,readLimited),target.url);
     }else{
       if(html===null){const page=await publicPage(target,fetchImpl,deadline);html=page.html;target=page.target;}
-      const parser={fruits:parseFruits,zigzag:parseZigzag,naver:parseNaver,poca:parsePoca,musinsa:parseMusinsa}[target.platformId];
+      const parser={fruits:parseFruits,zigzag:parseZigzag,naver:parseNaver,poca:parsePoca}[target.platformId];
       p=parser(html,target.url);
     }
     if(direct){p=validateDomesticProduct(p,original,target,direct.method);}
     else if(target.kind==='product'&&(target.market==='global'||(p.currency&&p.currency!=='KRW'))){
       p=await resolveDomesticPrice(p,original,html||'',async candidate=>{
         const page=await publicPage(candidate,fetchImpl,deadline);
-        const parser={fruits:parseFruits,zigzag:parseZigzag,naver:parseNaver,poca:parsePoca,musinsa:parseMusinsa}[candidate.platformId];
+        const parser={fruits:parseFruits,zigzag:parseZigzag,naver:parseNaver,poca:parsePoca}[candidate.platformId];
         if(!parser)throw new PlatformError('DOMESTIC_UNAVAILABLE','尚無此韓國版的商品解析器。');
         return parser(page.html,page.target.url);
       });

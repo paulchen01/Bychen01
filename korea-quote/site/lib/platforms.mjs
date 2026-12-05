@@ -1,13 +1,11 @@
 /** Supported public page routes. No arbitrary hosts, credentials, IPs or executable URLs. */
-export const APP_VERSION = '2026-10-26.24';
+export const APP_VERSION = '2026-12-05.25';
 export const PLATFORMS = Object.freeze([
   {id:'bunjang',name:'Bunjang 閃電拍賣',native:'번개장터',short:'Bunjang',detail:'公開商品與一般宅配費'},
   {id:'fruits',name:'FruitsFamily',native:'후루츠패밀리',short:'FruitsFamily',detail:'公開標價；未標運費先估商品價'},
   {id:'zigzag',name:'Zigzag',native:'지그재그',short:'Zigzag',detail:'一般售價；不擅用首購優惠'},
   {id:'naver',name:'Naver',native:'네이버',short:'Naver',detail:'商店商品；部落格／社團需確認'},
   {id:'poca',name:'Pocamarket 小卡市集',native:'포카마켓',short:'Pocamarket',detail:'先確認幣別；外幣不套韓幣公式'},
-  {id:'oliveyoung',name:'Olive Young',native:'올리브영',short:'Olive Young',detail:'韓國商品售價；以所選規格確認'},
-  {id:'musinsa',name:'Musinsa',native:'무신사',short:'Musinsa',detail:'商品頁粗估；購物車請提供個別商品'},
   {id:'x',name:'X／Twitter 推特',native:'트위터',short:'X／Twitter',detail:'公開貼文解析；多款／圖片價需確認'}
 ]);
 const hosts = {
@@ -16,8 +14,6 @@ const hosts = {
   zigzag:['zigzag.kr','www.zigzag.kr','store.zigzag.kr'],
   naver:['smartstore.naver.com','m.smartstore.naver.com','brand.naver.com','shopping.naver.com','m.shopping.naver.com','search.shopping.naver.com','msearch.shopping.naver.com','blog.naver.com','m.blog.naver.com','cafe.naver.com','m.cafe.naver.com','naver.me'],
   poca:['pocamarket.com','www.pocamarket.com','phocamarket.com','www.phocamarket.com'],
-  oliveyoung:['m.oliveyoung.co.kr','www.oliveyoung.co.kr','oliveyoung.co.kr'],
-  musinsa:['www.musinsa.com','musinsa.com','m.musinsa.com','store.musinsa.com'],
   x:['x.com','www.x.com','mobile.x.com','twitter.com','www.twitter.com','mobile.twitter.com','m.twitter.com','t.co']
 };
 // Only verified first-party public hosts are fetched. Unknown aliases stay unsupported.
@@ -41,8 +37,9 @@ export function normalize(input){
   if(/[\u0000-\u001f\u007f\\]/.test(text)||/%(?:00|0a|0d|5c)/i.test(text.split(/[?#]/,1)[0]))fail('INVALID_URL','網址含有不支援的字元。');
   let u;try{u=new URL(text);}catch{fail('INVALID_URL','請貼上完整網址，不是平台名稱或搜尋關鍵字。');}
   if(!['http:','https:'].includes(u.protocol)||u.username||u.password||u.port)fail('INVALID_URL','只接受不含帳號密碼的一般商品網址。');
+  if(/(?:^|\.)(?:oliveyoung\.co\.kr|oliveyoung\.com|musinsa\.com|musinsa\.co\.kr)$/i.test(u.hostname))fail('PLATFORM_DISABLED','此平台目前暫停自動報價，請使用其他支援平台。');
   const platformId=Object.keys(hosts).find(k=>hosts[k].includes(u.hostname));
-  if(!platformId)fail('UNSUPPORTED_SITE','目前可辨識 Bunjang、FruitsFamily、Zigzag、Naver、Pocamarket、Musinsa、Olive Young 與 X／Twitter 的網址。');
+  if(!platformId)fail('UNSUPPORTED_SITE','目前可辨識 Bunjang、FruitsFamily、Zigzag、Naver、Pocamarket 與 X／Twitter 的網址。');
   const fragment=u.hash;
   u.protocol='https:';u.hash='';
   let id='',kind='page',m;
@@ -77,15 +74,6 @@ export function normalize(input){
     if(u.hostname==='naver.me'&&/^\/[a-z0-9]+\/?$/i.test(p)){id=p.slice(1).replace(/\/$/,'');kind='short';}
     else if(['smartstore.naver.com','m.smartstore.naver.com','brand.naver.com'].includes(u.hostname)&&(m=p.match(/^\/([^/]+)\/products\/(\d{1,20})\/?$/))){id=m[1]+':'+m[2];kind='product';u.hostname=u.hostname.replace(/^m\./,'');u.pathname='/'+m[1]+'/products/'+m[2];}
     else if(/^(?:m\.)?(?:blog|cafe)\.naver\.com$/.test(u.hostname)){kind='post';id=p;}
-  }else if(platformId==='oliveyoung'){
-    const goods=u.searchParams.get('goodsNo');
-    if(/^\/(?:m|store)\/goods\/getGoodsDetail\.do$/.test(p)&&goods&&/^A[0-9]{12}$/.test(goods)){
-      id=goods;kind='product';u.hostname='www.oliveyoung.co.kr';u.pathname='/store/goods/getGoodsDetail.do';
-    }
-  }else if(platformId==='musinsa'){
-    u.hostname='www.musinsa.com';
-    if(/^\/order\/cart\/?$/.test(p)){kind='cart';id='cart';u.pathname='/order/cart';}
-    else if((m=p.match(/^\/(?:products|app\/goods|goods)\/(\d{1,15})\/?$/))){id=m[1];kind='product';u.pathname='/products/'+id;}
   }else if(platformId==='poca'){
     u.hostname=koreanPoca?'phocamarket.com':'pocamarket.com';
     // The public global product page now redirects to this observed locale route.
@@ -99,7 +87,6 @@ export function normalize(input){
   }
   // Retain only document identifiers for legacy Naver posts; never forward tracking tokens.
   const query=new URLSearchParams();
-  if(platformId==='oliveyoung'&&kind==='product')query.set('goodsNo',id);
   if(platformId==='naver'&&kind==='post')for(const k of ['blogId','logNo','clubid','articleid']){const v=u.searchParams.get(k);if(v&&/^[a-z0-9_\-]{1,80}$/i.test(v))query.set(k,v);}
   if(platformId==='bunjang'&&kind==='link')for(const k of ['pid','productId','product_id']){
     const values=u.searchParams.getAll(k);if(values.length>1)fail('INVALID_PRODUCT','商品連結含有重複編號，請重新複製。');
@@ -113,7 +100,6 @@ export function normalize(input){
 }
 export function safeImage(input){
   try{const u=new URL(input);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&[
-    'image.oliveyoung.co.kr','image.msscdn.net','image.musinsa.com',
     'media.bunjang.co.kr','image.production.fruitsfamily.com','cf.product-image.s.zigzag.kr',
     'ndc.infludeo.com','d1sut5kn3lwnf7.cloudfront.net','phocamarket.s3.ap-northeast-2.amazonaws.com',
     'shop-phinf.pstatic.net','shopping-phinf.pstatic.net','pbs.twimg.com'

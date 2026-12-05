@@ -22,7 +22,7 @@ function linkFreeMessage(){
 }
 function updateReport(){if(current)$('quotePreview').textContent=message();}
 function updateBar(){if(current){$('barHint').textContent=current.q?(current.q.shippingExcluded?'商品粗估・未含韓國運費':'預估代購金額'):'商品資訊尚待確認';$('barPrice').textContent=current.q?'NT$'+fmt(current.q.totalTwd):'尚未產生報價';$('barAction').textContent=current.q?'複製報價':'複製商品資訊';}else{$('barHint').textContent='貼上商品網址，即可試算';$('barPrice').textContent='韓幣 → 台幣';$('barAction').textContent='開始報價';}}
-function detected(){let t;try{t=normalize($('url').value);}catch{}$('detected').hidden=!t;if(t)$('detected').textContent='✓ 已辨識 '+t.platformName+(t.market==='global'?' · 將查找韓國版原價':'')+(t.kind==='short'?' · 分享短網址':t.kind==='link'?' · 將確認商品連結':t.kind==='cart'?' · 購物車請提供個別商品':t.kind==='page'?' · 請提供單一商品頁':'');return t;}
+function detected(){let t;try{t=normalize($('url').value);}catch(e){if(e.code==='PLATFORM_DISABLED'){err(e);}}$('detected').hidden=!t;if(t)$('detected').textContent='✓ 已辨識 '+t.platformName+(t.market==='global'?' · 將查找韓國版原價':'')+(t.kind==='short'?' · 分享短網址':t.kind==='link'?' · 將確認商品連結':t.kind==='cart'?' · 購物車請提供個別商品':t.kind==='page'?' · 請提供單一商品頁':'');return t;}
 function cancelAutoQuote(){clearTimeout(autoQuoteTimer);autoQuoteTimer=null;}
 function autoQuoteTarget(raw){
   // A share message may contain one URL; multiple URLs must never select a product silently.
@@ -150,7 +150,6 @@ $('bunjangApp').addEventListener('click',()=>{
 $('mobileQuoteAction').onclick=()=>{if(current)return copyText(message());scrollTo($('form'));$('url').focus({preventScroll:true});};
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>$(b.dataset.close).close()));
 for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();}});
-$('version').textContent=VERSION;
 function updateRateDifference(){
  const different=current?.q&&latestRate&&current.q.exchangeRate!==latestRate.exchangeRate;
  $('quoteRateUpdate').hidden=!different;
@@ -191,4 +190,4 @@ const refreshQuietly=()=>{if(!document.hidden)syncRate().catch(()=>{});};
 setInterval(refreshQuietly,30000);document.addEventListener('visibilitychange',refreshQuietly);window.addEventListener('pageshow',refreshQuietly);syncRate().catch(()=>{});
 
 for(const tier of FEE_TIERS){const row=document.createElement('tr');row.dataset.tier=tier.id;const range=document.createElement('td'),fee=document.createElement('td');range.textContent=tier.range;fee.textContent=tier.label;row.append(range,fee);$('feeTiers').append(row);}
-const query=new URLSearchParams(location.search).get('product');if(query&&autoQuoteTarget(query)){$('url').value=normalize(query).url;urlChanged();}
+const query=new URLSearchParams(location.search).get('product');if(query){try{const target=normalize(query);if(autoQuoteTarget(query)){$('url').value=target.url;urlChanged();}}catch(e){if(e.code==='PLATFORM_DISABLED'){$('url').value=query;lastUrlValue=query;err(e);}}}
