@@ -5,9 +5,7 @@
 - Homepage: https://korea-quote-0908.vercel.app/
 - Bunjang / 번개장터: https://korea-quote-0908.vercel.app/bunjang/
 - Naver SmartStore: https://korea-quote-0908.vercel.app/naver-smartstore/
-- Musinsa / 무신사: https://korea-quote-0908.vercel.app/musinsa/
 - FruitsFamily / 후루츠패밀리: https://korea-quote-0908.vercel.app/fruitsfamily/
-- Olive Young / 올리브영: https://korea-quote-0908.vercel.app/olive-young/
 
 Pricing: known product KRW and Korean domestic shipping are converted using the site's current configured quote rate. Proxy fee tiers apply to the product plus known domestic shipping subtotal. Known Korean platform fees are converted separately. Unknown shipping and platform fees remain unknown, are excluded from the estimate, and are clearly disclosed. International shipping is additional. Product options, availability, prices and checkout fees must be checked on the original product source. A global currency amount cannot substitute for a verified Korean KRW price.
 

@@ -185,7 +185,7 @@ test('the manual amount calculator cancels pending automatic lookup',async t=>{
 });
 
 for(const [name,url,type] of [
-  ['another supported product','https://www.musinsa.com/products/1234567','input'],
+  ['another supported product','https://zigzag.kr/catalog/products/1234567','input'],
   ['a public post','https://x.com/seller/status/123456789012','change'],
   ['a supported short link','https://naver.me/TestLink1','paste'],
   ['a first-party Bunjang route requiring resolution',LINK,'input']
@@ -229,7 +229,7 @@ for(const [name,mutate] of [
   ['a different resolved product',d=>d.product.linkResolution.resolvedUrl=B],
   ['a mismatching proof product ID',d=>d.product.linkResolution.productId='386933482'],
   ['a mismatching product ID',d=>d.product.id='386933482'],
-  ['a foreign price source',d=>d.product.priceSourceUrl='https://www.musinsa.com/products/1234567'],
+  ['a foreign price source',d=>d.product.priceSourceUrl='https://zigzag.kr/catalog/products/1234567'],
   ['a different original URL',d=>d.product.originalUrl='https://m.bunjang.co.kr/item/other']
 ])test('rejects resolved Bunjang output with '+name,async t=>{
   const h=await harness(t);h.enter(LINK);await h.advance(600);
@@ -275,10 +275,10 @@ test('the existing Naver short-link behavior still accepts its resolved product'
 
 test('the page advertises automatic lookup and references the new release assets',()=>{
   assert.ok(HTML.includes('貼上完整商品連結，即可自動查價。'));
-  assert.ok(HTML.includes('/app.js?v=20261116-2'));
+  assert.ok(HTML.includes('/app.js?v=20261205-25'));
   assert.ok(HTML.includes('/smartstore-beta.js?v=20261026-24'));
   assert.ok(HTML.includes('/style.css?v=20261026-24'));
-  assert.ok(HTML.includes('<span id="version">2026-10-26.24</span>'));
+  assert.ok(!HTML.includes('id="version"'));
 });
 
 test('the initial mobile quote action focuses the product input without a request or navigation',async t=>{
@@ -456,7 +456,7 @@ test('app links are cleared when switching or manually quoting',async t=>{
  assert.equal(h.$('bunjangApp').hidden,true);assert.equal(h.$('bunjangCopy').hidden,true);assert.equal(h.$('bunjangOpenHelp').hidden,true);assert.equal(h.$('total').textContent,'708');
 });
 test('other platforms keep their own product links',async t=>{
- const h=await harness(t),url='https://www.musinsa.com/products/1234567';h.enter(url);await h.advance(600);h.requests[0].respond(quoted(url));await flush();
+ const h=await harness(t),url='https://zigzag.kr/catalog/products/1234567';h.enter(url);await h.advance(600);h.requests[0].respond(quoted(url));await flush();
  assert.equal(h.$('bunjangApp').hidden,true);assert.equal(h.$('bunjangCopy').hidden,true);assert.equal(h.$('source').href,url);assert.equal(h.$('source').textContent,'查看原商品 ↗');
 });
 test('Korean link copy has a selectable clipboard fallback',async t=>{
@@ -478,4 +478,11 @@ test('link-free quote copy preserves price and warnings without embedding an out
   assert.equal(h.$('toast').textContent,'已複製不含站外網址的報價內容。');
   h.$('copy').click();await flush();
   assert.match(h.copied[1],/商品連結：https:\/\//);
+});
+
+for(const url of ['https://www.musinsa.com/products/4838210','https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000260412'])test('disabled platform never starts an automatic or button quote: '+url,async t=>{
+ const h=await harness(t);h.enter(url);await h.advance(1000);assert.equal(h.requests.length,0);assert.equal(h.$('error').hidden,false);assert.match(h.$('error').textContent,/暫停自動報價/);h.event('form','submit');await flush();assert.equal(h.requests.length,0);assert.equal(h.$('result').hidden,true);
+});
+for(const url of ['https://musinsa.com/products/4838210','https://m.oliveyoung.co.kr/m/goods/getGoodsDetail.do?goodsNo=A000000260412'])test('disabled product deep link never starts a quote: '+url,async t=>{
+ const h=await harness(t,'?product='+encodeURIComponent(url));await h.advance(1000);assert.equal(h.requests.length,0);assert.match(h.$('error').textContent,/暫停自動報價/);assert.equal(h.$('result').hidden,true);
 });
